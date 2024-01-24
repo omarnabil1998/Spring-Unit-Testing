@@ -4,8 +4,10 @@ import com.shopping.productservice.dto.ProductResponse;
 import com.shopping.productservice.exception.ProductNotFoundException;
 import com.shopping.productservice.model.Product;
 import com.shopping.productservice.repository.ProductRepository;
+import org.junit.Rule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.rules.ExpectedException;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -67,5 +69,16 @@ class ProductServiceApplicationTests {
 		mockmvc.perform(MockMvcRequestBuilders.get("/api/product/{id}",id))
 				.andExpect(MockMvcResultMatchers.status().isNotFound())
 				.andExpect(result -> assertInstanceOf(ProductNotFoundException.class, result.getResolvedException()));
+	}
+
+	@Rule
+	public ExpectedException thrown = ExpectedException.none();
+
+	@Test
+	public void throwsExceptionWithSpecificType() throws Exception {
+		long id = 1;
+		Mockito.when(productRepository.findById(id)).thenReturn(Optional.empty());
+		thrown.expect(ProductNotFoundException.class);
+		mockmvc.perform(MockMvcRequestBuilders.get("/api/product/{id}", id));
 	}
 }
